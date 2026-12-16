@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="bingbot" content="noindex, nofollow, noarchive" />
+  <meta name="GPTBot" content="noindex, nofollow" />
+  <meta name="CCBot" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <script src="./assets/shield.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0a0d" />
+  <title>Roazhon Park 3D V2 | Simulateur d'Ambiance RCK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=7" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Premium SRFC Loading Screen -->
+  <div id="loading-screen">
+    <div class="loader-card">
+      <div class="loader-emblem">
+        <span class="stripe-red"></span>
+        <span class="stripe-black"></span>
+        <span class="stripe-red"></span>
+      </div>
+      <h1 class="loader-title">ROAZHON PARK</h1>
+      <p class="loader-subtitle">SIMULATEUR 3D V2 • ROAZHON CELTIC KOP</p>
+      <div class="loader-bar-wrap">
+        <div id="loader-bar" class="loader-bar"></div>
+      </div>
+      <div class="loader-meta">
+        <span id="loader-status">Chargement du stade...</span>
+        <span id="loader-pct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main HUD Overlay -->
+  <div id="hud">
+    <header class="top-bar">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="bingbot" content="noindex, nofollow, noarchive" />
+  <meta name="GPTBot" content="noindex, nofollow" />
+  <meta name="CCBot" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <script src="./assets/shield.js"></script>
+      <div class="brand-pill">
+        <span class="live-dot"></span>
+        <div class="brand-text">
+          <span class="brand-title">ROAZHON PARK <small>V2</small></span>
+          <span class="brand-sub" id="hud-cam-label">Noyau du RCK | Mordelles Basse</span>
+        </div>
+      </div>
+
+      <div class="top-stats">
+        <div class="stat-chip" title="Supporters actifs (Kop + Parcage)">
+          <span>🔥</span><span id="stat-crowd">1 550</span>
+        </div>
+        <div class="stat-chip" title="Images par seconde">
+          <span id="stat-fps">60</span> <small>FPS</small>
+        </div>
+        <div class="beat-meter" title="Spectre audio en direct">
+          <span id="beat-bar-1"></span><span id="beat-bar-2"></span>
+          <span id="beat-bar-3"></span><span id="beat-bar-4"></span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-cinematic" class="icon-btn" title="Mode Cinématique">🎬 <span>Cinéma</span></button>
+        <button id="btn-fps" class="icon-btn" title="1ère Personne (ZQSD/WASD)">🚶 <span>FPS</span></button>
+        <button id="btn-hide-hud" class="icon-btn" title="Masquer l'interface (H)">👁️</button>
+        <button id="btn-toggle-panel" class="icon-btn primary-btn" title="Panneau de contrôle">🎛️ <span>Contrôle</span></button>
+      </div>
+    </header>
+
+    <!-- Categorized Right Control Panel -->
+    <aside id="control-panel" class="control-panel">
+      <div class="panel-header">
+        <div>
+          <h2>CONTRÔLE D'AMBIANCE V2</h2>
+          <p>ROAZHON PARK • PERSONNALISATION LIBRE</p>
+        </div>
+        <button id="btn-close-panel" class="close-btn" title="Réduire">✕</button>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="tab-bar" id="tab-bar">
+        <button class="tab-btn active" data-tab="crowd">Foule</button>
+        <button class="tab-btn" data-tab="flags">Drapeaux</button>
+        <button class="tab-btn" data-tab="audio">Chants</button>
+        <button class="tab-btn" data-tab="vfx">Fumigènes</button>
+        <button class="tab-btn" data-tab="lights">Lumière</button>
+        <button class="tab-btn" data-tab="stadium">Stade</button>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Quick Atmosphere Presets (Always accessible at top!) -->
+        <section class="panel-section">
+          <h3>⚡ PRÉRÉGLAGES D'AMBIANCE</h3>
+          <select id="preset-select" class="styled-select">
+            <option value="custom">Ambiance entièrement personnalisée</option>
+            <option value="classic" selected>Ambiance classique</option>
+            <option value="derby">Derby breton</option>
+            <option value="europe">Grande soirée européenne</option>
+            <option value="clapping">Clapping collectif</option>
+            <option value="ultra">Ambiance ultra intense</option>
+            <option value="calm">Stade calme</option>
+          </select>
+        </section>
+
+        <!-- TAB 1: SUPPORTERS & COLLECTIVE ANIMATIONS -->
+        <div class="tab-pane active" data-pane="crowd">
+          <section class="panel-section">
+            <h3>🔥 KOP MORDELLES | ANIMATION</h3>
+            <div class="anim-grid" id="kop-anim-grid">
+              <button class="anim-btn" data-anim="idle">🧍 Repos</button>
+              <button class="anim-btn active" data-anim="clap_overhead">🙌 Clap Tête</button>
+              <button class="anim-btn" data-anim="clap_chest">👏 Clap Torse</button>
+              <button class="anim-btn" data-anim="jump">⚡ Sauts</button>
+              <button class="anim-btn" data-anim="jump_arms_linked" style="grid-column:span 2;">🤝 Saut Bras Dessus-Dessous (Synchro)</button>
+              <button class="anim-btn" data-anim="arms_up">✋ Bras Ciel</button>
+              <button class="anim-btn" data-anim="arms_sway">🌊 Balancement</button>
+              <button class="anim-btn" data-anim="scarves">🧣 Écharpes</button>
+              <button class="anim-btn" data-anim="wave_front_back">🔥 Houle Av/Ar</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="chk-kop-auto" type="checkbox" />
+              <span>Mode automatique (enchaîne les animations)</span>
+            </label>
+
+            <div class="slider-row">
+              <label>Densité du Kop <span id="val-kop-density">85%</span></label>
+              <input id="sl-kop-density" type="range" min="10" max="100" value="85" />
+            </div>
+            <div class="slider-row">
+              <label>Vitesse animations <span id="val-kop-speed">1.0×</span></label>
+              <input id="sl-kop-speed" type="range" min="40" max="220" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Fréquence applaudissements <span id="val-kop-clap">1.0×</span></label>
+              <input id="sl-kop-clap" type="range" min="50" max="200" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Synchronisation collective <span id="val-kop-sync">100%</span></label>
+              <input id="sl-kop-sync" type="range" min="0" max="100" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Participation supporters <span id="val-kop-part">92%</span></label>
+              <input id="sl-kop-part" type="range" min="10" max="100" value="92" />
+            </div>
+            <div class="slider-row">
+              <label>Intensité mouvements <span id="val-kop-int">1.0×</span></label>
+              <input id="sl-kop-int" type="range" min="30" max="160" value="100" />
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h3>🛡️ PARCAGE VISITEURS (INDÉPENDANT)</h3>
+            <label class="checkbox-row">
+              <input id="chk-vis-enabled" type="checkbox" checked />
+              <span>Afficher les supporters visiteurs</span>
+            </label>
+            <select id="sel-vis-anim" class="styled-select" style="margin-top:8px;">
+              <option value="idle">Repos</option>
+              <option value="clap_overhead">Applaudissements au-dessus de la tête</option>
+              <option value="clap_chest">Applaudissements devant le torse</option>
+              <option value="jump">Sauts collectifs</option>
+              <option value="jump_arms_linked">Saut bras dessus-dessous</option>
+              <option value="arms_up">Bras levés</option>
+              <option value="arms_sway">Balancement gauche-droite</option>
+              <option value="scarves" selected>Écharpes tendues</option>
+              <option value="wave_front_back">Mouvements avant-arrière</option>
+            </select>
+            <div class="slider-row">
+              <label>Densité Parcage <span id="val-vis-density">65%</span></label>
+              <input id="sl-vis-density" type="range" min="0" max="100" value="65" />
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: INTERACTIVE RCK FLAG-BEARERS (ONLY 35 ANS RCK & EMBLÈME RCK!) -->
+        <div class="tab-pane" data-pane="flags">
+          <section class="panel-section">
+            <h3>📍 PLACER UN PORTEUR DE DRAPEAU</h3>
+            <div class="two-col">
+              <select id="sel-new-flag-motif" class="styled-select">
+                <option value="35ans">🏆 35 Ans RCK</option>
+                <option value="blason">🛡️ Emblème RCK</option>
+              </select>
+              <select id="sel-new-flag-size" class="styled-select">
+                <option value="large">Grand (4.4m)</option>
+                <option value="giant">Très Grand (5.8m)</option>
+                <option value="xxl" selected>XXL Kop (7.2m)</option>
+                <option value="mega">MÉGA Géant (8.6m)</option>
+              </select>
+            </div>
+            <button id="btn-place-flag-mode" class="action-btn full-width accent" style="margin-top:8px;">📍 Cliquer dans la Mordelles pour placer</button>
+            <div class="two-col" style="margin-top:6px;">
+              <button id="btn-add-flag-quick" class="action-btn">+ Ajouter au centre</button>
+              <button id="btn-clear-flags" class="action-btn subtle">🗑️ Tout effacer</button>
+            </div>
+            <p id="place-flag-hint" class="hint-note hidden" style="color:#ff5468;font-weight:700;">Mode placement actif : clique sur un endroit de la Mordelles basse !</p>
+          </section>
+
+          <section class="panel-section">
+            <h3>🚩 PORTEURS PLACÉS (<span id="val-placed-count">2</span>)</h3>
+            <div id="placed-flags-list" class="placed-flags-list"></div>
+          </section>
+
+          <section class="panel-section">
+            <h3>🌬️ ANIMATION & PHYSIQUE DES DRAPEAUX</h3>
+            <label class="checkbox-row">
+              <input id="chk-flags-enabled" type="checkbox" checked />
+              <span>Afficher les drapeaux (masquer / réactiver)</span>
+            </label>
+            <label style="display:block;font-size:0.72rem;color:#9a9aa6;margin:10px 0 4px;">Mouvement du mât</label>
+            <select id="sel-flag-anim" class="styled-select">
+              <option value="figure8" selected>Grands mouvements en 8 (∞)</option>
+              <option value="circle">Grands mouvements circulaires</option>
+              <option value="sweep">Balayage ample gauche-droite</option>
+              <option value="energetic">Agitation ultra énergique</option>
+              <option value="wind">Ondulation naturelle au vent</option>
+              <option value="rest">Position de repos</option>
+            </select>
+
+            <div class="slider-row">
+              <label>Échelle globale <span id="val-flag-size">1.0×</span></label>
+              <input id="sl-flag-size" type="range" min="60" max="150" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Vitesse <span id="val-flag-speed">1.0×</span></label>
+              <input id="sl-flag-speed" type="range" min="30" max="200" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Amplitude <span id="val-flag-amp">1.0×</span></label>
+              <input id="sl-flag-amp" type="range" min="30" max="150" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Force du vent <span id="val-flag-wind">55%</span></label>
+              <input id="sl-flag-wind" type="range" min="0" max="100" value="55" />
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: CHANTS (REAL RCK AUDIO ONLY) -->
+        <div class="tab-pane" data-pane="audio">
+          <section class="panel-section">
+            <h3>🎵 CHANTS RÉELS DU PROJET</h3>
+            <div class="chant-list">
+              <button class="chant-btn active" data-track="0">
+                <span class="chant-name">Des bords de Vilaine</span>
+                <span class="chant-tag">RCK</span>
+              </button>
+            </div>
+            <div class="audio-controls">
+              <button id="btn-audio-play" class="action-btn accent">▶ Lecture</button>
+              <button id="btn-audio-stop" class="action-btn">⏹ Stop</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="chk-audio-loop" type="checkbox" checked />
+              <span>Lecture en boucle</span>
+            </label>
+            <div class="slider-row">
+              <label>Volume spatialisé <span id="val-volume">80%</span></label>
+              <input id="slider-volume" type="range" min="0" max="100" value="80" />
+            </div>
+            <p class="hint-note">L'audio est spatialisé depuis la Mordelles et totalement indépendant des animations des supporters.</p>
+          </section>
+        </div>
+
+        <!-- TAB 4: SMOKE, TORCHES, CONFETTI & TIFO -->
+        <div class="tab-pane" data-pane="vfx">
+          <section class="panel-section">
+            <h3>💨 FUMIGÈNES VIRTUELS</h3>
+            <label class="checkbox-row">
+              <input id="chk-smoke-enabled" type="checkbox" />
+              <span>Activer les fumigènes</span>
+            </label>
+            <div class="two-col" style="margin-top:8px;">
+              <select id="sel-smoke-zone" class="styled-select">
+                <option value="core">Noyau central</option>
+                <option value="wings">Ailes Mordelles</option>
+                <option value="all">Toute la tribune</option>
+              </select>
+              <select id="sel-smoke-color" class="styled-select">
+                <option value="red_white">Rouge & Blanc</option>
+                <option value="red">Rouge SRFC</option>
+                <option value="white">Blanc</option>
+                <option value="black">Noir</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <label>Quantité <span id="val-smoke-qty">65%</span></label>
+              <input id="sl-smoke-qty" type="range" min="15" max="100" value="65" />
+            </div>
+            <div class="slider-row">
+              <label>Densité fumée <span id="val-smoke-dens">55%</span></label>
+              <input id="sl-smoke-dens" type="range" min="15" max="100" value="55" />
+            </div>
+            <div class="slider-row">
+              <label>Intensité lueur rouge <span id="val-smoke-int">75%</span></label>
+              <input id="sl-smoke-int" type="range" min="0" max="100" value="75" />
+            </div>
+            <div class="slider-row">
+              <label>Durée de dispersion <span id="val-smoke-dur">1.0×</span></label>
+              <input id="sl-smoke-dur" type="range" min="50" max="180" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Direction du vent <span id="val-smoke-wind">25°</span></label>
+              <input id="sl-smoke-wind" type="range" min="0" max="360" value="25" />
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h3>🔥 CRAQUAGE TORCHES & CONFETTIS</h3>
+            <div class="action-grid">
+              <button id="btn-torches" class="toggle-btn">🔥 Craquage Torches</button>
+              <button id="btn-confetti" class="toggle-btn">🎉 Confettis</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 5: EUROPEAN STADIUM LIGHT SHOW & FIREWORKS -->
+        <div class="tab-pane" data-pane="lights">
+          <section class="panel-section">
+            <h3>✨ SPECTACLE LUMINEUX DMX</h3>
+            <label class="checkbox-row">
+              <input id="chk-dmx-enabled" type="checkbox" />
+              <span>Activer le spectacle lumineux</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="chk-dmx-fireworks" type="checkbox" />
+              <span>🎆 Activer les feux d'artifice virtuels</span>
+            </label>
+            <div class="two-col" style="margin-top:8px;">
+              <select id="sel-dmx-seq" class="styled-select">
+                <option value="opening">Allumage progressif</option>
+                <option value="sweep">Balayages synchronisés</option>
+                <option value="pulse">Jeux de lumière R&B</option>
+                <option value="finale">Final + Feux d'artifice</option>
+              </select>
+              <select id="sel-dmx-color" class="styled-select">
+                <option value="red_white">Rouge & Blanc</option>
+                <option value="red">Rouge SRFC</option>
+                <option value="white">Blanc Pur</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <label>Vitesse chorégraphie <span id="val-dmx-speed">1.0×</span></label>
+              <input id="sl-dmx-speed" type="range" min="30" max="200" value="100" />
+            </div>
+            <div class="slider-row">
+              <label>Intensité faisceaux <span id="val-dmx-int">75%</span></label>
+              <input id="sl-dmx-int" type="range" min="20" max="100" value="75" />
+            </div>
+            <label class="checkbox-row">
+              <input id="chk-dmx-sync" type="checkbox" checked />
+              <span>Synchroniser avec le chant (si actif)</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="chk-dmx-soft" type="checkbox" />
+              <span>Réduire les effets lumineux (sans clignotement)</span>
+            </label>
+          </section>
+        </div>
+
+        <!-- TAB 6: STADIUM, ENVIRONMENT & GRAPHICS -->
+        <div class="tab-pane" data-pane="stadium">
+          <section class="panel-section">
+            <h3>🌤️ ENVIRONNEMENT</h3>
+            <div class="segmented-control" id="time-selector">
+              <button class="seg-btn" data-time="day">☀️ Jour</button>
+              <button class="seg-btn" data-time="sunset">🌅 Coucher</button>
+              <button class="seg-btn active" data-time="night">🌙 Nuit</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h3>⚙️ QUALITÉ GRAPHIQUE</h3>
+            <div class="segmented-control" id="quality-selector">
+              <button class="seg-btn" data-quality="mobile">Mobile</button>
+              <button class="seg-btn active" data-quality="high">Élevée</button>
+              <button class="seg-btn" data-quality="ultra">Ultra</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="chk-reduce-vfx" type="checkbox" />
+              <span>Réduire la charge particules / VFX</span>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <button id="btn-reset-all" class="action-btn full-width subtle">↺ Réinitialisation générale</button>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom 10-Camera Switcher Bar -->
+    <nav class="camera-bar" id="camera-bar">
+      <button class="cam-btn active" data-cam="kop_core">Noyau RCK</button>
+      <button class="cam-btn" data-cam="capo">Estrade Capo</button>
+      <button class="cam-btn" data-cam="pitch">Pelouse</button>
+      <button class="cam-btn" data-cam="mordelles_high">Mordelles Haute</button>
+      <button class="cam-btn" data-cam="visitor">Parcage</button>
+      <button class="cam-btn" data-cam="super_u">Super U</button>
+      <button class="cam-btn" data-cam="vilaine">Vilaine</button>
+      <button class="cam-btn" data-cam="aerial">Aérienne</button>
+      <button class="cam-btn" data-cam="concourse">Coursives</button>
+      <button class="cam-btn" data-cam="entrance">Entrée</button>
+    </nav>
+
+    <div id="fps-hint" class="fps-hint hidden">
+      <span>ZQSD / WASD : Marcher</span> • <span>Glisser : Regarder</span> • <span>Espace / Shift : Monter / Descendre</span> • <span>Échap : Quitter</span>
+    </div>
+
+    <div id="mobile-dpad" class="mobile-dpad hidden">
+      <button class="dpad-btn" data-dir="fwd">▲</button>
+      <div class="dpad-mid">
+        <button class="dpad-btn" data-dir="left">◀</button>
+        <button class="dpad-btn" data-dir="back">▼</button>
+        <button class="dpad-btn" data-dir="right">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-show-hud" class="restore-hud-btn hidden">👁️ Afficher l'interface (H)</button>
+  <script type="module" src="./js/main.js?v=7"></script>
+</body>
+</html>
